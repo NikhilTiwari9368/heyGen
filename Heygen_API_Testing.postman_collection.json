@@ -1,0 +1,197 @@
+{
+  "info": {
+    "name": "Heygen API Testing Collection",
+    "description": "Complete collection for testing Heygen API endpoints including video creation, status checking, and video URL retrieval",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api/heygen",
+      "type": "string"
+    },
+    {
+      "key": "video_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Test API Key",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/test-api-key/",
+          "host": ["{{base_url}}"],
+          "path": ["test-api-key", ""]
+        },
+        "description": "Test if the Heygen API key is valid and working"
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get Account Info",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/account/",
+          "host": ["{{base_url}}"],
+          "path": ["account", ""]
+        },
+        "description": "Get account information including remaining credits"
+      },
+      "response": []
+    },
+    {
+      "name": "3. Get Available Avatars",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/avatars/",
+          "host": ["{{base_url}}"],
+          "path": ["avatars", ""]
+        },
+        "description": "Get list of available avatars for video creation"
+      },
+      "response": []
+    },
+    {
+      "name": "4. Get Available Voices",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/voices/",
+          "host": ["{{base_url}}"],
+          "path": ["voices", ""]
+        },
+        "description": "Get list of available voices for video creation"
+      },
+      "response": []
+    },
+    {
+      "name": "5. Create Video",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Extract video_id from response and set as variable",
+              "if (pm.response.code === 200) {",
+              "    const responseJson = pm.response.json();",
+              "    if (responseJson.data && responseJson.data.video_id) {",
+              "        pm.collectionVariables.set('video_id', responseJson.data.video_id);",
+              "        console.log('Video ID saved:', responseJson.data.video_id);",
+              "    }",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Hello! This is a test video created using the Heygen API. I'm testing the video creation and URL retrieval process.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/create-video/",
+          "host": ["{{base_url}}"],
+          "path": ["create-video", ""]
+        },
+        "description": "Create a new video with avatar. The response will contain a video_id that you can use to check status."
+      },
+      "response": []
+    },
+    {
+      "name": "6. Check Video Status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/video-status/{{video_id}}/",
+          "host": ["{{base_url}}"],
+          "path": ["video-status", "{{video_id}}", ""]
+        },
+        "description": "Check the status of a video. Replace {{video_id}} with actual video ID or run 'Create Video' first to auto-populate it. When status is 'completed', the response will include the video_url."
+      },
+      "response": []
+    },
+    {
+      "name": "7. Check Video Status (Manual ID)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/video-status/YOUR_VIDEO_ID_HERE/",
+          "host": ["{{base_url}}"],
+          "path": ["video-status", "YOUR_VIDEO_ID_HERE", ""]
+        },
+        "description": "Check video status with manual video ID. Replace 'YOUR_VIDEO_ID_HERE' with the actual video ID from the create video response."
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Log the current video_id variable",
+          "console.log('Current video_id:', pm.collectionVariables.get('video_id'));"
+        ]
+      }
+    }
+  ]
+}

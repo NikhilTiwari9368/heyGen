@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heygen Video Testing Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .panel {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        button {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #cce5ff;
+            border-color: #99ccff;
+            color: #004085;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border-color: #ffeaa7;
+            color: #856404;
+        }
+        .video-container {
+            margin: 20px 0;
+        }
+        video {
+            width: 100%;
+            max-width: 640px;
+            height: auto;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        .json-display {
+            background-color: #f1f1f1;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .step-by-step {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .polling {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        .progress-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .status-timeline {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        .timeline-step {
+            text-align: center;
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .timeline-step.active {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+        .timeline-step.completed {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+        }
+        .timeline-step.pending {
+            background-color: #e9ecef;
+            color: #6c757d;
+        }
+        .video-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .video-info div {
+            padding: 8px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎥 Heygen Video Generator</h1>
+    
+    <div class="step-by-step">
+        <h3>📋 How to Create Videos:</h3>
+        <ol>
+            <li><strong>Enter Text:</strong> Type the message you want your avatar to speak</li>
+            <li><strong>Create Video:</strong> Click "Generate Video" and wait for processing</li>
+            <li><strong>Download:</strong> When ready, use the download button to get your video</li>
+        </ol>
+    </div>
+
+    <div class="container">
+        <!-- Video Creation Panel -->
+        <div class="panel">
+            <h2>🎬 Generate Video</h2>
+            <textarea id="videoText" placeholder="Enter the text for your avatar to speak...">Hello! This is a test video created with Heygen API.</textarea>
+            <button onclick="createVideo()">Generate Video</button>
+            <div id="createStatus"></div>
+            <div id="videoIdDisplay"></div>
+        </div>
+
+        <!-- Video Status Panel -->
+        <div class="panel">
+            <h2>📊 Video Status</h2>
+            
+            <!-- Status Timeline -->
+            <div class="status-timeline" id="statusTimeline">
+                <div class="timeline-step pending" id="step-waiting">Queued</div>
+                <div class="timeline-step pending" id="step-processing">Processing</div>
+                <div class="timeline-step pending" id="step-completed">Ready</div>
+            </div>
+            
+            <div id="statusDisplay"></div>
+        </div>
+
+        <!-- Video Player Panel -->
+        <div class="panel full-width">
+            <h2>🎞️ Your Video</h2>
+            <div id="videoPlayerContainer">
+                <p>Your video will appear here once it's ready...</p>
+            </div>
+            <div id="videoInfo" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Account Info Panel -->
+    <!-- <div class="panel" style="margin-top: 20px;">
+        <h2>� Account Info</h2>
+        <div id="accountInfo">
+            <button onclick="getAccount()">Check Credits</button>
+            <div id="creditDisplay"></div>
+        </div>
+    </div> -->
+
+    <script>
+        let pollingInterval = null;
+        let currentVideoId = null;
+        const API_BASE = 'http://localhost:8000/api/heygen';
+
+        function displayStatus(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+
+        function updateStatusTimeline(currentStatus) {
+            const steps = ['waiting', 'processing', 'completed'];
+            const stepElements = {
+                'waiting': document.getElementById('step-waiting'),
+                'processing': document.getElementById('step-processing'),
+                'completed': document.getElementById('step-completed')
+            };
+
+            // Reset all steps
+            Object.values(stepElements).forEach(el => {
+                el.className = 'timeline-step pending';
+                el.innerHTML = el.id.replace('step-', '').charAt(0).toUpperCase() + el.id.replace('step-', '').slice(1);
+            });
+
+            // Update based on current status
+            const currentIndex = steps.indexOf(currentStatus);
+            
+            for (let i = 0; i < steps.length; i++) {
+                const step = steps[i];
+                const element = stepElements[step];
+                
+                if (i < currentIndex) {
+                    element.className = 'timeline-step completed';
+                } else if (i === currentIndex) {
+                    element.className = 'timeline-step active';
+                    if (currentStatus === 'processing' || currentStatus === 'waiting') {
+                        const stepName = step === 'waiting' ? 'Queued' : step.charAt(0).toUpperCase() + step.slice(1);
+                        element.innerHTML = `${stepName} <div class="spinner" style="display: inline-block; margin-left: 5px; width: 12px; height: 12px;"></div>`;
+                    }
+                } else {
+                    element.className = 'timeline-step pending';
+                }
+            }
+
+            // Handle special cases
+            if (currentStatus === 'failed') {
+                stepElements['processing'].className = 'timeline-step error';
+                stepElements['processing'].style.backgroundColor = '#dc3545';
+                stepElements['completed'].className = 'timeline-step pending';
+            }
+        }
+
+        async function createVideo() {
+            const text = document.getElementById('videoText').value;
+            if (!text.trim()) {
+                displayStatus('createStatus', 'Please enter some text', 'error');
+                return;
+            }
+
+            displayStatus('createStatus', 'Creating video... Please wait.', 'info');
+            updateStatusTimeline('waiting');
+            
+            try {
+                const response = await fetch(`${API_BASE}/create-video/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.data && data.data.video_id) {
+                    currentVideoId = data.data.video_id;
+                    displayStatus('createStatus', `Video created successfully! Processing...`, 'success');
+                    displayStatus('statusDisplay', 'Video is being processed. Please wait...', 'info');
+                    
+                    // Auto-start monitoring
+                    setTimeout(() => startPolling(), 2000);
+                } else {
+                    displayStatus('createStatus', `Error: ${data.error || 'Failed to create video'}`, 'error');
+                    updateStatusTimeline('failed');
+                }
+            } catch (error) {
+                displayStatus('createStatus', `Network error: ${error.message}`, 'error');
+                updateStatusTimeline('failed');
+            }
+        }
+
+        async function checkVideoStatus(showLoading = true) {
+            if (!currentVideoId) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/video-status/${currentVideoId}/`);
+                const data = await response.json();
+
+                if (response.ok && data.data) {
+                    const status = data.data.status;
+                    const statusClass = status === 'completed' ? 'success' : 
+                                      status === 'failed' ? 'error' : 
+                                      status === 'processing' ? 'warning' : 'info';
+                    
+                    let statusMessage = '';
+                    
+                    // Add status explanations
+                    switch(status) {
+                        case 'waiting':
+                            statusMessage = '⏳ Video is queued for processing...';
+                            break;
+                        case 'processing':
+                            statusMessage = '🔄 Video is being generated...';
+                            break;
+                        case 'completed':
+                            statusMessage = '✅ Video is ready!';
+                            break;
+                        case 'failed':
+                            statusMessage = '❌ Video generation failed';
+                            break;
+                        default:
+                            statusMessage = `Status: ${status}`;
+                    }
+                    
+                    displayStatus('statusDisplay', statusMessage, statusClass);
+
+                    // Update the visual timeline
+                    updateStatusTimeline(status);
+
+                    if (status === 'completed' && data.data.video_url) {
+                        displayVideo(data.data.video_url, data.data);
+                        if (pollingInterval) {
+                            stopPolling();
+                            displayStatus('statusDisplay', '🎉 Video completed! Ready for download!', 'success');
+                        }
+                    } else if (status === 'failed') {
+                        if (pollingInterval) {
+                            stopPolling();
+                            displayStatus('statusDisplay', `❌ Video failed: ${data.data.error || 'Unknown error'}`, 'error');
+                        }
+                    }
+                } else {
+                    displayStatus('statusDisplay', `Error: ${data.error || 'Failed to get status'}`, 'error');
+                }
+            } catch (error) {
+                displayStatus('statusDisplay', `Network error: ${error.message}`, 'error');
+            }
+        }
+
+        function displayVideo(videoUrl, videoData) {
+            const container = document.getElementById('videoPlayerContainer');
+            container.innerHTML = `
+                <video controls style="width: 100%; max-width: 640px; border-radius: 8px;">
+                    <source src="${videoUrl}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <div style="margin-top: 15px; text-align: center;">
+                    <button onclick="downloadVideo('${videoUrl}', '${videoData.video_id || 'heygen_video'}')" style="background-color: #28a745; font-size: 16px; padding: 12px 24px;">
+                        📥 Download Video
+                    </button>
+                </div>
+            `;
+        }
+
+        function startPolling() {
+            if (pollingInterval || !currentVideoId) return;
+            
+            pollingInterval = setInterval(() => {
+                checkVideoStatus(false);
+            }, 5000); // Check every 5 seconds
+        }
+
+        function stopPolling() {
+            if (pollingInterval) {
+                clearInterval(pollingInterval);
+                pollingInterval = null;
+            }
+        }
+
+        // async function getAccount() {
+        //     try {
+        //         const response = await fetch(`${API_BASE}/account/`);
+        //         const data = await response.json();
+                
+        //         if (response.ok && data.data && data.data.remaining_quota !== undefined) {
+        //             const credits = data.data.remaining_quota;
+        //             displayStatus('creditDisplay', `💳 Available Credits: ${credits}`, credits > 0 ? 'success' : 'warning');
+        //         } else {
+        //             displayStatus('creditDisplay', 'Unable to fetch credit information', 'error');
+        //         }
+        //     } catch (error) {
+        //         displayStatus('creditDisplay', `Error: ${error.message}`, 'error');
+        //     }
+        // }
+
+        function downloadVideo(url, filename) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${filename}.mp4`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // Auto-check credits on page load
+        // window.addEventListener('DOMContentLoaded', () => {
+        //     getAccount();
+        // });
+    </script>
+</body>
+</html>
